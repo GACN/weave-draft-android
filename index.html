@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#56624a" />
+  <title>织构设计器 Android 原型</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">织</div>
+      <div>
+        <h1>织构设计器</h1>
+        <p>Material 3 风格 · 安卓手机离线原型 · Draft + Drawdown + Loom Motion</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="undoBtn" title="撤销">↶</button>
+        <button class="icon-button" id="redoBtn" title="重做">↷</button>
+        <button class="icon-button" id="resetBtnTop" title="重置">⟲</button>
+      </div>
+    </header>
+
+    <main class="content-grid">
+      <section class="panel control-panel">
+        <div class="section-title">
+          <span>组织参数</span>
+          <small id="statusText">已自动保存</small>
+        </div>
+
+        <label class="field">
+          <span data-term="template">基础模板</span>
+          <select id="templateSelect">
+            <option value="plain">平纹 Plain Weave</option>
+            <option value="twill22" selected>2/2 斜纹 Twill</option>
+            <option value="twill31">3/1 斜纹</option>
+            <option value="satin5">五枚缎纹 5-end Satin</option>
+            <option value="herringbone">山形斜纹 Herringbone</option>
+            <option value="broken">破斜纹 Broken Twill</option>
+          </select>
+        </label>
+
+        <div class="dual-fields">
+          <label class="field">
+            <span data-term="shafts">综框 shafts</span>
+            <input id="shaftInput" type="number" min="2" max="12" value="4" />
+          </label>
+          <label class="field">
+            <span data-term="treadles">踏板 treadles</span>
+            <input id="treadleInput" type="number" min="2" max="12" value="4" />
+          </label>
+        </div>
+
+        <div class="dual-fields">
+          <label class="field">
+            <span data-term="ends">经纱 ends</span>
+            <input id="endsInput" type="number" min="8" max="96" step="4" value="32" />
+          </label>
+          <label class="field">
+            <span data-term="picks">纬纱 picks</span>
+            <input id="picksInput" type="number" min="8" max="96" step="4" value="32" />
+          </label>
+        </div>
+
+        <div class="color-fields">
+          <label class="field compact">
+            <span data-term="warp">经纱颜色 warp</span>
+            <input id="warpColorInput" type="color" value="#24322c" />
+          </label>
+          <label class="field compact">
+            <span data-term="weft">纬纱颜色 weft</span>
+            <input id="weftColorInput" type="color" value="#e7e0d0" />
+          </label>
+          <button class="tonal" id="applyColorBtn">应用两色纱线</button>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="视图切换">
+          <button class="active" data-view="fabric">布面</button>
+          <button data-view="draft">组织</button>
+          <button data-view="loom">织机</button>
+        </div>
+
+        <div class="button-stack">
+          <button class="filled" id="applyTemplateBtn">套用模板</button>
+          <button class="outlined" id="resetBtn">重置到 2/2 斜纹</button>
+          <button class="tonal" id="trompBtn"><span data-term="tromp">Tromp as Writ 照穿综踏纬</span></button>
+          <button class="tonal" id="turnBtn"><span data-term="turn">Turn Draft 转置组织</span></button>
+          <button class="tonal" id="tabbyBtn"><span data-term="tabby">Add Tabby 加平纹固结纬</span></button>
+          <button class="outlined" id="floatBtn"><span data-term="floats">Find Floats 检查浮长</span></button>
+        </div>
+
+        <div class="metric-card">
+          <div><b id="floatCount">0</b><span>处超长浮线</span></div>
+          <div><b id="maxFloat">0</b><span>最大浮长</span></div>
+          <label class="field compact">
+            <span data-term="floats">允许浮长</span>
+            <input id="floatLimit" type="number" min="2" max="24" value="5" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="canvas-toolbar">
+          <div>
+            <h2 id="viewTitle">彩色布面预览</h2>
+            <p id="viewHint">经纱在上显示经纱色，纬纱在上显示纬纱色；红色标记为超长浮线。</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="text-button" id="repeatBtn">单循环</button>
+            <button class="text-button" id="zoomOutBtn">缩小</button>
+            <button class="text-button" id="zoomResetBtn">100%</button>
+            <button class="text-button" id="zoomInBtn">放大</button>
+            <button class="text-button" id="panLeftBtn">←</button>
+            <button class="text-button" id="panRightBtn">→</button>
+            <button class="text-button" id="panUpBtn">↑</button>
+            <button class="text-button" id="panDownBtn">↓</button>
+            <button class="text-button" id="exportPngBtn">导出 PNG</button>
+            <button class="text-button" id="saveJsonBtn">保存 JSON</button>
+            <button class="text-button" id="exportWifBtn"><span data-term="wif">导出 WIF</span></button>
+            <label class="text-button file-label">导入 JSON<input id="loadJsonInput" type="file" accept="application/json,.json" /></label>
+            <label class="text-button file-label">导入 WIF<input id="loadWifInput" type="file" accept=".wif,text/plain" /></label>
+            <label class="text-button file-label">照片转组织<input id="photoInput" type="file" accept="image/*" /></label>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <canvas id="fabricCanvas" width="1100" height="760"></canvas>
+          <canvas id="draftCanvas" width="1100" height="760" hidden></canvas>
+
+          <div class="loom-stage" id="loomStage" hidden>
+          <canvas id="loomCanvas" width="1100" height="760"></canvas>
+          <div class="loom-controls">
+            <button class="filled" id="playBtn">播放动画</button>
+            <button class="tonal" id="viewResetBtn">重置视角</button>
+            <button class="tonal" id="stepBtn">单纬演示</button>
+            <label class="field compact speed-field"><span>速度</span><input id="speedInput" type="range" min="0.4" max="3" step="0.1" value="1.2" /></label>
+            <span id="pickReadout">Pick 1</span>
+          </div>
+        </div>
+        </div>
+        <div class="zoom-help">双指捏合或按钮缩放；放大后可拖动画布或点方向键；织机视图可手指拖动旋转角度。</div>
+      </section>
+
+      <section class="panel explanation-panel">
+        <h2>当前逻辑</h2>
+        <div class="logic-flow">
+          <span data-term="threading">穿综 threading</span>
+          <span>+</span>
+          <span data-term="tieup">纹板 tie-up</span>
+          <span>+</span>
+          <span data-term="treadling">踏纬 treadling</span>
+          <span>=</span>
+          <span data-term="drawdown">drawdown</span>
+        </div>
+        <p>
+          动画里每一纬会先显示当前踏板对应的综框升降，再让纬纱穿过开口，右侧同步累积成最终布面。
+          在“组织”视图中点格子可以直接改穿综、踏纬和 tie-up。
+        </p>
+      </section>
+    </main>
+    <div id="termTip" class="term-tip" hidden></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
